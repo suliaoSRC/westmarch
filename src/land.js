@@ -141,6 +141,27 @@ function cluster(rng,s,pine){
  return d.mesh()
 }
 export function landscape(root){
+ // Timber footbridges carry the approach paths over the river at the two
+ // river towns. The centre stays clear for the lower water route.
+ for(const id of [4,10]){
+  const p=places[id],bank=id===4?1:-1;
+  let d=new Draw();
+  for(let i=-12;i<=12;i++){
+   const c=i%2?0xac7548:0xba8553;
+   d.box(i*2,85,-1.1,1.93,15,1.25,c);
+   if(!(i%4)){
+    for(const side of [1,-1]){
+     if(side===-1&&(i===0||i*bank>0))continue;
+     d.box(i*2,85+side*7,-1.5,1.61,1.5,5.7,0x74452e);
+     d.box(i*2,85+side*7,4.2,1.81,1.74,.62,0xe0b06f)
+    }
+   }
+  }
+  for(let i=0;i<14;i++){
+   d.box((2+i*1.54)*bank,79-i*1.4,-1,10.2,1.55,1.21,i%2?0xc3925d:0x9f6c49);
+  }
+  put(root,d.mesh(),p.x,p.y)
+ }
  const chunks=new Map(),plants=Array.from({length:7},(_,i)=>cluster(rand(i+98),i,i===6)),size=120;
  function add(ix,iy){
   const ox=ix*size,oy=iy*size,rng=rand((ix*19873^iy*50207)+46183),group=new T.Group(),d=new Draw();
@@ -169,6 +190,7 @@ export function landscape(root){
      if(other!==h)d.quad(x-2+4*side,y+2-4*side,min(other,h),4*(1-side),4*side,0,0,0,abs(other-h),tint(c,.82))
     }
    }
+   if(shore&&path&&r>112)d.box(x,y,-.85,4.03,3.95,.98,tint(0x94653f,.95+.15*rng()));
    if(shore||lava)continue;
    let short=['rock','ash','snow','stone'].includes(p.land);
    if(path){

@@ -104,7 +104,7 @@ export function stage(canvas,alarm){
   let away=clamp((near-91)/92);
   let inside=(atHome&&y-p.y<21&&y-p.y>-8&&abs(x-p.x+11)<10)||(p.id===2&&y-p.y<16&&near<22);
   if(!view&&inside)h=86;
-  let centerBl= view?.96 : (trip?.08:inside?.04:.73)*(1-away);
+  let centerBl=(view?.96:trip?.08:inside?.04:.73)*(1-away);
   let qx=mix(x,p.x,centerBl),qy=mix(y,p.y,centerBl);
   if(!view&&away<1){
     qx+=2*sin(yaw)*(1-away);

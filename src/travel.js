@@ -103,6 +103,7 @@ function allowed(x,y,world){
  if(hypot(dx,dy)>109)return floorZ(x,y);
  if(p.id===1&&step<2&&dy<19.5&&dy>-8&&abs(dx+11)<12)return;
  if(p.id===6&&step<3&&dy<11&&dy>-14&&abs(dx)<14)return;
+ if((p.id===4||p.id===10)&&abs(dx)<25&&abs(dy-85)<8)return 0;
  if(s.mount==='boat'&&p.id===9&&abs(dx)>22&&dy> -52)return;
  let node=project(x,y,z);
  if(node.off<6.4&&abs(z-node.z)<5.1)return node.z;
