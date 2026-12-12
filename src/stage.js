@@ -1,6 +1,7 @@
 import {T,U,Draw,put,decode,clamp,rand,mix,dispose,rgb} from './vox.js';
 import {landscape,dist,roadLights} from './land.js';
 import {places} from './places.js';
+import {trail} from './trail.js';
 import {cottage,cast} from './cast.js';
 import {effects} from './effects.js';
 import {props} from './props.js';
@@ -16,6 +17,7 @@ export function stage(canvas,alarm){
  const renderer=new T.WebGLRenderer({canvas,antialias:false,alpha:false,powerPreference:'high-performance',preserveDrawingBuffer:true});
  const scene=new T.Scene(),camera=new T.OrthographicCamera(-1,1,1,-1,1,1700);
  const player=cast(scene),land=landscape(scene),lights=roadLights(scene),loaded=new Map(),pending=new Set(),problems=new Set();
+ const pathFX=trail(scene);
  const target=new T.WebGLRenderTarget(352,216,{magFilter:T.NearestFilter,minFilter:T.NearestFilter});
  const reflection=new T.Scene(),surface=new T.ShaderMaterial({
   side:T.DoubleSide,
@@ -153,7 +155,7 @@ export function stage(canvas,alarm){
      field.position.set(x+((ox+163)%326-163),((t*fall%159+238.5)%159)-79.5+58,y)
     }
   }
-  player(state);
+  player(state);pathFX(state);
   U.hasMirror.value=0;
   if(here&&near<218&&[4,6,9,10,14,15,17,18,19,20].includes(p.id)&&!U.explode.value){
    const stamp=[p.id,cx.toFixed(1),cy.toFixed(1),cz.toFixed(1),eyeSize.toFixed(2),yaw,pitch,aspect].join('/');

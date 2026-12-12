@@ -1,3 +1,4 @@
+import {setupHud,musicIcon,decorate,ornamentNote,verb,arrival,reveal} from './ornaments.js';
 import {stage} from './stage.js';
 import {audio} from './music.js';
 import {places,names} from './places.js';
@@ -30,11 +31,14 @@ function show(k,html,type=''){
  release();dialog=k;ui.panel.hidden=false;ui.hud.hidden=true;ui.panel.className='overlay '+type;
  ui.toast.classList.remove('show');
  ui.panel.innerHTML='<article role="dialog" aria-modal="true" class="paper '+type+'"><button class="cross" aria-label="关闭" data-do="close">'+icon('quit')+'</button>'+html+'</article>';
+ ui.panel.dataset.kind=k;
+ if(k==='note')ornamentNote(s);
  ui.panel.firstChild.scrollTop=0
 }
 function jump(id,replay=false){
  close();visit(id,replay);snap=true;failCount=0;beat=[];audio.cue('chime');
- if(!world.has(id)){ui.loading.hidden=false;busy=true}
+ if(!world.has(id)){arrival(s);ui.loading.hidden=false;busy=true}
+ else reveal()
 }
 function map(mode='atlas'){
  close();dialog='map';release();ui.hud.hidden=true;
@@ -43,8 +47,19 @@ function map(mode='atlas'){
   onRoam:()=>map('roam')})
 }
 function entries(){
- let cards=places.slice(1).map(p=>'<button class="'+(s.done[p.id]?'earned':'locked')+'" data-do="entry-'+p.id+'">'+relic(p.id)+p.name+'</button>');
- show('log','<small>中土行记　·　纪念物 '+s.total+' / 24</small><h2>旅程手记</h2><div class="quests">'+btn('lamps','✦ 守夜人的六盏灯　'+Object.keys(s.star).length+'/6')+'</div><small>东行与归途　·　'+Object.keys(s.done).filter(n=>+n<=14).length+' / 14</small><div class="collection">'+cards.slice(0,14).join('')+'</div><small>各地旧闻　·　独立篇章</small><div class="collection">'+cards.slice(14).join('')+'</div><div class="strip">'+btn('map','展开舆图')+btn('close','继续旅行',true)+'</div>','wide')
+ const cards=places.slice(1).map((p,i)=>{
+  const owned=s.done[p.id],current=p.id===s.p.id;
+  const label=owned?p.relic:p.name;
+  return '<button class="'+(owned?'earned':'locked')+(current?' here':'')+'" title="'+label+'" data-do="entry-'+p.id+'">'+
+    relic(p.id)+'<span>'+p.name+'</span></button>'
+ });
+ const n=Object.keys(s.done).filter(n=>+n<=14).length;
+ show('log','<div class="binding"><div class="leaf">' +
+  '<small>中土行记　·　纪念物 '+s.total+' / 24</small><h2>旅程手记</h2>'+
+  '<h3>东行与归途 <span>'+n+' / 14</span></h3><div class="collection">'+cards.slice(0,14).join('')+'</div></div>'+
+  '<div class="leaf"><div class="quests">'+btn('lamps','✦ 守夜人的六盏灯　'+Object.keys(s.star).length+' / 6')+'</div>'+
+  '<h3>各地旧闻 <span>'+(s.total-n)+' / 10</span></h3><div class="collection">'+cards.slice(14).join('')+'</div></div></div>'+
+  '<div class="strip">'+btn('map','展开舆图')+btn('close','继续旅行',true)+'</div>','wide')
 }
 function lanterns(){
  const count=Object.keys(s.star).length;
@@ -68,7 +83,7 @@ function pause(){
  show('pause','<small>中土行记　·　旅行暂停</small><h2>'+s.p.name+'</h2><p>'+s.p.region+'　/　'+s.p.era+'</p><div class="choices">'+btn('close','继续旅行',true)+btn('retry','回到上一个落脚点')+btn('map','离开此地 · 展开舆图')+btn('help','操作与玩法')+'</div><p class="muted">'+(stored?'已保存到当前浏览器。下次打开可从这里继续。':'当前浏览器无法保存，下次打开将重新开始。')+'</p>')
 }
 function help(){
- show('help','<small>中土行记　·　行前须知</small><h2>沿路拾起记忆</h2><p>方向键或 WASD 行走，Shift 奔跑。手机用左下摇杆。拖动画面环视，滚轮或双指缩放。</p><p>金色菱形指向目标。R 沿路寻到目标，再按 E 互动。危险时留意提示条，等指针走进绿色区域。</p><p>M 展开舆图，可以直达地点，也可以选「漫游中土」沿路赶往。J 翻阅手记，V 观景或截图。Esc 暂停，卡住时可返回落脚点。</p><p class="muted">14 段主线与 10 篇旧闻可自由探索。地形经过压缩，旅人、任务和对白为原创改编。</p><div class="strip">'+btn('pause','返回')+btn('close','出发',true)+'</div>')
+ show('help','<small>中土行记　·　行前须知</small><h2>沿路拾起记忆</h2><p>方向键或 WASD 行走，Shift 奔跑。手机用左下摇杆。拖动画面环视，滚轮或双指缩放。</p><p>漂浮的小物件指向目标。R 沿路寻到目标，再按 E 互动。危险时留意提示条，等指针走进绿色区域。</p><p>M 展开舆图，可以直达地点，也可以选「漫游中土」沿路赶往。J 翻阅手记，V 观景或截图。Esc 暂停，卡住时可返回落脚点。</p><p class="muted">14 段主线与 10 篇旧闻可自由探索。地形经过压缩，旅人、任务和对白为原创改编。</p><div class="strip">'+btn('pause','返回')+btn('close','出发',true)+'</div>')
 }
 function endcard(q=null,milestone=''){
  const p=s.p,id=p.id,n=s.total===24?1:s.next;
@@ -85,7 +100,7 @@ function success(){
   let title=s.total===24&&wasTotal<24?'二十四件旧物 · 大陆全境已走访':s.mainDone&&!wasMain?'归航 · 十四段主线已完成':'';
   endcard(q,title);return
  }
- show('note','<small>'+s.p.name+'　·　'+s.step+' / '+s.p.goals.length+'</small><p>'+q.note+'</p><div class="strip">'+btn('close','继续　E',true)+'</div>','note')
+ show('note','<small>'+s.p.name+'　·　'+s.step+' / '+s.p.goals.length+'</small><p>'+q.note+'</p><div class="strip">'+btn('close','继续<kbd>E</kbd>',true)+'</div>','note')
 }
 function choice(i){
  let puzzle=s.goal?.challenge;
@@ -133,6 +148,7 @@ function changeView(){
  }
  ui.lift.value=0;
  ui.photo.hidden=!s.view;ui.hud.hidden=s.view;
+ document.body.classList.toggle('framing',s.view);
  $('[data-do=rotate]').setAttribute('aria-pressed','false')
 }
 function shoot(){
@@ -171,7 +187,7 @@ function action(key){
  case 'rotate':s.orbit=!s.orbit;$('[data-do=rotate]').setAttribute('aria-pressed',s.orbit);break;
  case 'resetcam':resetCam();ui.lift.value=0;$('[data-do=rotate]').setAttribute('aria-pressed',false);break;
  case 'shot':shoot();break;
- case 'music':enabled=audio.enable(!enabled);$('[data-do=music] use').setAttribute('href',enabled?'#i-on':'#i-off');say(enabled?'已开启配乐与音效':'声音已关闭');audio.cue('chime');break;
+ case 'music':enabled=audio.enable(!enabled);musicIcon(enabled);say(enabled?'已开启配乐与音效':'声音已关闭');audio.cue('chime');break;
  case 'choose':choice(id);break;
  }
 }
@@ -179,17 +195,17 @@ function renderUI(){
  if(dialog||s.view)return;
  const {p,step,ready,goal}=s;
  const lamp=s.light,meters=lamp?Math.round(dist(s.x,s.y,lamp)):0;
- const code=[p.id,step,ready,s.trip,s.ride.length>0,s.total,s.free,lamp?.id,meters].join('/');
+ const code=[p.id,step,ready,s.night,s.trip,s.ride.length>0,s.total,s.free,lamp?.id,meters].join('/');
  const c=goal?.challenge;
  if(code!==lastUI){
-  lastUI=code;
-  ui.region.textContent=s.trip?'远行 · 目的地':pad(p.id)+' · '+(p.id>14?'旧闻 / ':'')+p.region+' / '+p.era;
+  lastUI=code;decorate(s);
+  ui.region.textContent=s.trip?'远行 · 目的地':(p.id>14?'旧闻 · ':'')+p.region+'　'+(s.night?'夜行':p.era);
   ui.place.textContent=s.trip?names[s.trip]:s.free?p.region+'旷野':p.name;
-  ui.goal.innerHTML=s.trip?'沿路穿行 · 移动可停下':goal?goal.action+'<em>'+(step+1)+'/'+p.goals.length+'</em>':'已收录 · '+p.relic;
-  ui.counter.textContent=s.total+'/24';
+  ui.goal.textContent=s.trip?'沿路穿行 · 移动可停下':goal?goal.action:'已收录 · '+p.relic;
   ui.act.classList.toggle('ready',ready||!goal);
-  ui.act.lastChild.textContent=s.trip?'暂停赶路':goal?ready&&c==='beat'?'敲击':'互动':'启程';
-  ui.go.lastChild.textContent=s.ride.length?'停下':goal?'寻路':'漫游';
+  ui.act.querySelector('span').textContent=s.trip?'暂停赶路':goal?ready?verb(s):'互动':'启程';
+  ui.marker.setAttribute('aria-label',ready?verb(s):'前往目标');
+  ui.go.querySelector('span').textContent=s.ride.length?'停下':goal?'寻路':'漫游';
   ui.marker.classList.toggle('near',ready);
   ui.timer.hidden=!(goal&&!s.trip&&c&&typeof c==='string'&&(ready||timing[c]));
   ui.marker.hidden=!goal&&!s.trip&&!lamp;
@@ -198,14 +214,22 @@ function renderUI(){
    ui.region.textContent='守夜人的六盏灯　'+Object.keys(s.star).length+' / 6';
    ui.place.textContent=lamp.title;
    ui.goal.textContent=meters<=16?'在灯下点火':'步行寻找 · 还剩 '+meters+' 步';
-   ui.act.lastChild.textContent='点灯';ui.act.classList.toggle('ready',meters<=16);
+   ui.act.querySelector('span').textContent='点灯';ui.act.classList.toggle('ready',meters<=16);
    ui.marker.classList.toggle('near',meters<=16);
-   if(s.track)ui.go.lastChild.textContent='取消追踪'
+   ui.marker.setAttribute('aria-label','点灯');
+   if(s.track)ui.go.querySelector('span').textContent='取消追踪'
   }
  }
  let dest=target();
  if(dest){
+  // Settle the icon over the prop, then lift it clear of the traveller's hood.
+  if(goal&&!s.trip&&!lamp){
+   const d=hypot(dest.x-s.x,dest.y-s.y);
+   dest.z-=7.3*clamp((d-11)/18)
+  }
   let [x,y]=world.project(dest);
+  if(innerWidth<680)y-=9;
+  if(ready)y-=9;
   const edge=x<28||x>innerWidth-28||y<30||y>innerHeight-28;
   ui.marker.classList.toggle('edge',edge);
   if(edge)ui.marker.style.setProperty('--angle',atan2(y-innerHeight/2,x-innerWidth/2)+PI/2+'rad');
@@ -233,8 +257,9 @@ function input(){
  window.addEventListener('keydown',e=>{
   if(e.ctrlKey||e.metaKey||e.altKey||busy)return;
   let k=e.code;
-  if(['ArrowRight','ArrowLeft','ArrowDown','ArrowUp','Space','Tab'].includes(k)&&!dialog)e.preventDefault();
+  if(['ArrowRight','ArrowLeft','ArrowDown','ArrowUp','Space','Tab'].includes(k)&&!dialog&&!(e.target instanceof HTMLButtonElement))e.preventDefault();
   if(e.repeat)return;
+  if(e.target instanceof HTMLButtonElement&&(e.code==='Enter'||e.code==='Space'))return;
   if(k==='Escape'||k==='KeyP'){
    if(dialog==='map')$('[data-chart=close]').click();
    else if(dialog)close();else if(s.view)changeView();else pause();return
@@ -300,7 +325,7 @@ function update(dt){
 }
 function paint(dt){
  const ok=world.draw(s,dt,snap);
- if(ok){busy=false;ui.loading.hidden=true;snap=false}
+ if(ok){if(busy)reveal();busy=false;ui.loading.hidden=true;snap=false}
  renderUI()
 }
 function frame(time){
@@ -311,7 +336,7 @@ function frame(time){
  requestAnimationFrame(frame)
 }
 function boot(){
- recover();
+ setupHud();recover();
  try{world=stage(ui.world,p=>{
   if(p===s.p){ui.loading.hidden=false;busy=false;show('error','<h2>未能载入'+p.name+'</h2><p>请检查网络，再试一次。</p><div class="strip">'+btn('map','舆图')+'<button id="retryLoad">重新载入</button></div>');el('retryLoad').onclick=()=>{close();world.retry(p)}}
  })}catch(e){

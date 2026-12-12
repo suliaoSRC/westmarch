@@ -15,6 +15,8 @@ with sync_playwright() as pw:
     run=page.evaluate
     page.wait_for_function('window.qa&&!qa.busy')
     run('qa.hold(true)')
+    assert page.locator('#menu svg.object-icon').count()==5
+    assert page.locator('#progress i').count()==4
     # Keyboard movement, save, retry, pause, camera freeze and resume
     page.keyboard.down('w')
     run('qa.run(.5)')
@@ -36,10 +38,12 @@ with sync_playwright() as pw:
     page.locator('[data-enter-place]').click()
     print('controls OK', flush=True)
     total=0
+    seals=set()
     for ident in range(1,25):
         run('id=>{qa.jump(id);qa.paint(.1)}',ident)
         page.wait_for_function('qa.world.has(qa.s.p.id)',timeout=10000)
         run('qa.paint(.1)')
+        seals.add(page.locator('#landmark').inner_html())
         result=run("""()=>{
           const {s,action,advance}=qa;
           function wait(seconds){for(let i=0;i<seconds*40;i++)advance(.025)}
@@ -47,6 +51,10 @@ with sync_playwright() as pw:
           while(s.goal&&count++<10){
             let c=s.goal.challenge,k=s.step;
             action('go');wait(9);
+            if(s.p.id===1&&k===0){
+              qa.paint(.1);
+              if(document.querySelector('#act span').textContent!=='读信')throw Error('contextual action');
+            }
             if(!s.ready)throw Error('route '+s.p.id+' step '+k+' '+s.x+','+s.y+','+s.z);
             if(typeof c==='string'&&!['beat','listen'].includes(c)){
               while(s.cycle>=.45)wait(.1);
@@ -75,6 +83,7 @@ with sync_playwright() as pw:
             run("qa.action('ride-2');qa.run(19)")
             assert run("qa.s.p.id===2&&!qa.s.trip")
     assert run('qa.s.mainDone&&qa.s.total===24')
+    assert len(seals)==24
     page.reload()
     page.wait_for_function('window.qa&&!qa.busy')
     assert run('qa.s.mainDone&&qa.s.total===24&&qa.s.p.id===24')
