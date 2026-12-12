@@ -1,0 +1,1 @@
+{"name":"arda-sky","version":"1.0.0","private":true,"type":"module","scripts":{"build":"node tools/build.mjs","test":"python checks/play.py"},"dependencies":{"three":"0.185.0"},"devDependencies":{"esbuild":"0.28.2"}}

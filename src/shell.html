@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#132e28">
+<meta name="description" content="中土行记，一场微缩像素世界里的长途旅行。从夏尔出发，在二十四处地标探险、解谜、收集旅途旧物。">
+<title>中土行记 · 从夏尔出发</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect fill='%23122c28' width='32' height='32' rx='6'/%3E%3Cpath fill='%23ffda7c' d='M4 26L14 7L18 14L22 3L30 26L20 17L15 21L13 16Z'/%3E%3C/svg%3E">
+<!--style-->
+</head>
+<body>
+<svg style="display:none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
+<symbol id="i-map" viewBox="0 0 24 24"><path d="M2 5l7-3 7 3 6-3v17l-6 3-7-3-7 3zM9 2v17m7-14v17M5 9v4m7-1v-2m7-1v5"/></symbol>
+<symbol id="i-book" viewBox="0 0 24 24"><path d="M5 3h15v18H5l-2-2V5zM8 3v14m12 0H5l-2 2m9-12h5m-5 4h3"/></symbol>
+<symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 6h5l2-3h6l2 3h5v14H2z"/><path d="M10 9h4l2 2v4l-2 2h-4l-2-2v-4zm8-1h2"/></symbol>
+<symbol id="i-pause" viewBox="0 0 24 24"><path d="M6 4h3v16H6zm9 0h3v16h-3z" fill="currentColor"/></symbol>
+<symbol id="i-on" viewBox="0 0 24 24"><path d="M2 9h4l5-5v16l-5-5H2zM14 8l2 2v4l-2 2m3-12 4 4v8l-4 4"/></symbol>
+<symbol id="i-off" viewBox="0 0 24 24"><path d="M2 9h4l5-5v16l-5-5H2zM15 9l6 6m0-6-6 6"/></symbol>
+<symbol id="i-arrow" viewBox="0 0 24 24"><path d="M2 12h19l-7-7m7 7-7 7"/></symbol>
+<symbol id="i-route" viewBox="0 0 24 24"><path d="M3 11L21 3l-8 18-2-8z"/></symbol>
+<symbol id="i-quit" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></symbol>
+<symbol id="i-feather" viewBox="0 0 24 24"><path d="M3 21L17 7M6 18l1-9 6-6h8v7l-2 2h-4l2 2-4 3z"/></symbol>
+</defs></svg>
+<canvas id="world" aria-label="中土大地图，方向键或 WASD 移动，R 寻路，E 互动"></canvas>
+<div id="shade"></div>
+<div id="hud">
+  <section id="info" class="box">
+    <div class="row"><svg id="sun" viewBox="0 0 36 34" fill="none"><path fill="#f7aa4b" d="M17 3h5v3h4v7h-3v3H13v-3h-2V7h3V5h3z"/><path fill="#ffde80" d="M16 6h6v2h2v5H13V9h3z"/><path fill="#365646" stroke="#ffe5a0" stroke-width="1.6" d="M2 28 12 12l4 7 6-10 12 19z"/><path fill="#f4d488" d="m17 18 5-8 6 10-5-3-2 2-1-3zM7 21l5-8 4 7-4-2-1 2zM2 30h31v1H2z"/></svg><div><small id="region"></small><h1 id="place"></h1></div></div>
+    <div id="goal"></div>
+    <div id="timer" hidden><div class="track"><b></b></div><small></small></div>
+  </section>
+  <nav id="menu">
+    <button data-do="map" title="中土舆图  M" aria-label="中土舆图"><svg><use href="#i-map"/></svg><span>舆图</span></button>
+    <button data-do="log" title="旅程手记  J" aria-label="旅程手记"><svg><use href="#i-book"/></svg><span id="counter"></span></button>
+    <button data-do="view" title="观景  V" aria-label="观景"><svg><use href="#i-eye"/></svg></button>
+    <button data-do="music" title="音乐与音效" aria-label="音乐与音效"><svg><use href="#i-off"/></svg></button>
+    <button data-do="pause" title="暂停  Esc" aria-label="暂停"><svg><use href="#i-pause"/></svg></button>
+  </nav>
+  <button id="marker" data-do="act" aria-label="前往目标"><i></i></button>
+  <div id="pad" aria-label="触屏移动"><b></b></div>
+  <footer id="keys">
+    <div id="help"><span><kbd>WASD</kbd> 移动</span><span><kbd>Shift</kbd> 跑步</span><span>拖动环视 · 滚轮缩放</span></div>
+    <button id="go" data-do="go"><kbd>R</kbd><span>寻路</span></button>
+    <button id="act" data-do="act"><kbd>E</kbd><span>互动</span></button>
+  </footer>
+</div>
+<div id="photo" hidden>
+ <div class="box"><strong>观景</strong><small>拖动旋转　滚轮缩放　方向键平移</small><label>分层 <input type="range" min="0" max="13" step=".1" value="0" id="lift"></label></div>
+ <nav><button data-do="rotate" title="自动环绕">环绕</button><button data-do="resetcam">复位</button><button data-do="shot"><svg><use href="#i-eye"/></svg>截图</button><button data-do="view">返回</button></nav>
+</div>
+<div id="panel" hidden></div>
+<div id="toast" role="status"></div>
+<div id="loading"><div><div class="lamp">✦</div>中 土 行 记<small>正在铺开山川与小径</small></div></div>
+<!--script-->
+</body>
+</html>

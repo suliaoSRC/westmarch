@@ -1,0 +1,9 @@
+node_modules/
+__pycache__/
+*.pyc
+checks/*
+!checks/play.py
+.DS_Store
+Thumbs.db
+.env
+.env.*
